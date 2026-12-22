@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "os-scheduler-simulator"
+version = "1.0.0"
+description = "Operating system scheduler and memory simulator from scratch in pure stdlib Python: FCFS, SJF, SRTF, round-robin and priority-with-aging CPU schedulers with Gantt charts and metrics, FIFO/LRU/Optimal page replacement with Belady's anomaly, and wait-for-graph deadlock detection. Fully offline, deterministic, no dependencies."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+
+[project.scripts]
+ossim = "ossim.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
