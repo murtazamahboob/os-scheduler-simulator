@@ -26,7 +26,7 @@ FCFS: | P1 0-5 | P2 5-8 | P3 8-16 | P4 16-22 |
 SJF: | P1 0-5 | P2 5-8 | P4 8-14 | P3 14-22 |
   avg waiting 5.25, avg turnaround 10.75, avg response 5.25, context switches 3
 
-Round-Robin q=2: | P1 0-2 | P2 2-4 | P3 4-6 | P1 6-8 | P4 8-10 | P2 10-11 | ... |
+Round-Robin q=2: | P1 0-2 | P2 2-4 | P3 4-6 | P1 6-8 | P4 8-10 | P2 10-11 | ...
   avg waiting 9.75, avg turnaround 15.25, avg response 2.00, context switches 11
 
 SRTF: | P1 0-1 | P2 1-5 | P4 5-10 | P1 10-17 | P3 17-26 |
