@@ -123,8 +123,7 @@ def test_priority_with_aging_rescues_the_waiting_process():
     gantt = priority_schedule(workload, aging_interval=3)
     # At t=10, P2 has waited 9 ticks: effective priority 3 - 9//3 = 0,
     # clamped to the best priority (1), ties with P3, wins on arrival.
-    assert gantt == [("P1", 0, 10), ("P2", 10, 12),  
-    ("P3", 12, 14)]
+    assert gantt == [("P1", 0, 10), ("P2", 10, 12), ("P3", 12, 14)]
 
 
 def test_priority_rejects_bad_aging_interval():
@@ -150,5 +149,58 @@ def test_single_process():
     assert metrics["P1"].response == 0
 
 
-def test_metrics_reject_a_gantt_9yunderserves_a_process():
-    pass
+def test_metrics_reject_a_gantt_that_underserves_a_process():
+    with pytest.raises(ValueError):
+        compute_metrics([("P1", 0, 2)], CLASSIC)
+
+
+def test_metrics_reject_unknown_pid():
+    with pytest.raises(ValueError):
+        compute_metrics([("PX", 0, 1)], CLASSIC)
+
+
+def test_context_switches_ignores_idle():
+    gantt = [("P1", 0, 2), ("IDLE", 2, 5), ("P1", 5, 6), ("P2", 6, 7)]
+    assert context_switches(gantt) == 1
+
+
+def test_invalid_workloads_are_rejected():
+    with pytest.raises(ValueError):
+        fcfs([])
+    with pytest.raises(ValueError):
+        fcfs([Process("P1", 0, 1), Process("P1", 1, 1)])
+    with pytest.raises(ValueError):
+        Process("P1", arrival=-1, burst=1)
+    with pytest.raises(ValueError):
+        Process("P1", arrival=0, burst=0)
+    with pytest.raises(ValueError):
+        Process("", arrival=0, burst=1)
+
+
+def test_seeded_workload_is_deterministic():
+    assert seeded_workload(seed=7, count=5) == seeded_workload(seed=7, count=5)
+    assert seeded_workload(seed=7, count=5) != seeded_workload(seed=8, count=5)
+    with pytest.raises(ValueError):
+        seeded_workload(count=0)
+
+
+def test_every_scheduler_serves_every_burst_exactly():
+    workload = seeded_workload(seed=123, count=8)
+    total_burst = sum(p.burst for p in workload)
+    for gantt in (
+        fcfs(workload),
+        sjf(workload),
+        srtf(workload),
+        round_robin(workload, quantum=3),
+        priority_schedule(workload, aging_interval=2),
+    ):
+        served = sum(end - start for pid, start, end in gantt if pid != "IDLE")
+        assert served == total_burst
+        # compute_metrics raises unless every burst is served exactly.
+        compute_metrics(gantt, workload)
+
+
+def test_schedulers_are_deterministic():
+    workload = seeded_workload(seed=99, count=6)
+    assert srtf(workload) == srtf(workload)
+    assert round_robin(workload, quantum=2) == round_robin(workload, quantum=2)
