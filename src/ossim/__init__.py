@@ -35,7 +35,7 @@ from .scheduler import (
 __all__ = [
     "AGING_WORKLOAD",
     "BELADY_REFERENCE_STRING",
-    "CLASSIC_WORKLOAD",
+    "CLASSIC_REFERENCE_STRING",
     "CLASSIC_WORKLOAD",
     "IDLE_WORKLOAD",
     "PRIORITY_WORKLOAD",
